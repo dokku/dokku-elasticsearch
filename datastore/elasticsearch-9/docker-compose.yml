@@ -12,6 +12,14 @@ services:
       # a custom ES_JAVA_OPTS from being cleared on a service that has a limit.
       ES_JAVA_OPTS: "{{ if .ServiceMemory }}-Xms{{ .ServiceMemory }}m -Xmx{{ .ServiceMemory }}m{{ else if not .Memory }}-Xms512m -Xmx512m{{ end }}"
 
+      # deprecation warnings are logged rather than also written into an index
+      # of the server's own. Writing them holds up a server stopped soon after
+      # it starts for half a minute, longer than docker waits before it kills
+      # it. Set here rather than in elasticsearch.yml, which is only written
+      # when the service is created, so that a service made before this has it
+      # too once its container is made again
+      cluster.deprecation_indexing.enabled: "false"
+
     volumes:
       # this mounts over the directory the image keeps its own configuration
       # in, which is why the pre create hook copies that configuration out
